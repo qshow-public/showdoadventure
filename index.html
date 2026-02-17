@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Showdo Adventure - O Show não pode parar! Jogo oficial da Q'SHOW">
+    <title>Showdo Adventure: O Show não pode parar!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --qshow-purple: #6441A5;
+            --qshow-purple-dark: #4A2C7A;
+            --qshow-purple-light: #9D7CBF;
+            --showdo-green: #7ED957;
+            --showdo-green-dark: #5AA942;
+            --vibrant-blue: #00B4D8;
+            --vibrant-pink: #FF006E;
+            --gold-star: #FFD60A;
+            --bg-gradient: linear-gradient(135deg, #240046 0%, #5A189A 50%, #7B2CBF 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: var(--bg-gradient);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.8); }
+        }
+
+        #game-container {
+            position: relative;
+            width: 95%;
+            max-width: 1000px;
+            height: 90vh;
+            max-height: 600px;
+            z-index: 10;
+        }
+
+        #game-canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(123, 44, 191, 0.4);
+            background: linear-gradient(180deg, #0096C7 0%, #48CAE4 50%, #ADE8F4 100%);
+            display: block;
+        }
+
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .hud-item {
+            background: rgba(123, 44, 191, 0.95);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hud-emoji {
+            font-size: 24px;
+        }
+
+        /* Botão de som */
+        #sound-toggle {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(123, 44, 191, 0.95);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 51;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        #sound-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        #start-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 100;
+            background: rgba(123, 44, 191, 0.98);
+            padding: 50px 60px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 60px rgba(123, 44, 191, 0.8);
+            backdrop-filter: blur(15px);
+            animation: float 3s ease-in-out infinite;
+            max-width: 90%;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+            50% { transform: translate(-50%, -50%) translateY(-10px); }
+        }
+
+        #start-screen h1 {
+            font-family: 'Lilita One', cursive;
+            font-size: 48px;
+            color: var(--showdo-green);
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        #start-screen p {
+            font-size: 22px;
+            color: white;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .btn {
+            font-family: 'Fredoka', sans-serif;
+            background: var(--showdo-green);
+            color: var(--qshow-purple-dark);
+            border: none;
+            padding: 18px 40px;
+            font-size: 22px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #5AA942, 0 12px 30px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 0 #5AA942, 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #5AA942, 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 3px solid white;
+            color: white;
+            box-shadow: 0 8px 0 rgba(255, 255, 255, 0.3), 0 12px 30px rgba(0, 0, 0, 0.4);
+            margin-top: 15px;
+            padding: 15px 35px;
+            font-size: 18px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 11px 0 rgba(255, 255, 255, 0.3), 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 rgba(255, 255, 255, 0.3), 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #game-over-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 100;
+            background: rgba(255, 0, 110, 0.98);
+            padding: 50px 60px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 60px rgba(255, 0, 110, 0.8);
+            backdrop-filter: blur(15px);
+            display: none;
+            max-width: 90%;
+        }
+
+        #game-over-screen.show {
+            display: block;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        #game-over-screen h2 {
+            font-family: 'Lilita One', cursive;
+            font-size: 56px;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.4);
+        }
+
+        #final-score {
+            font-size: 32px;
+            color: var(--gold-star);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        #victory-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 100;
+            background: rgba(6, 214, 160, 0.98);
+            padding: 50px 60px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 60px rgba(6, 214, 160, 0.8);
+            backdrop-filter: blur(15px);
+            display: none;
+            max-width: 90%;
+        }
+
+        #victory-screen.show {
+            display: block;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        #victory-screen h2 {
+            font-family: 'Lilita One', cursive;
+            font-size: 48px;
+            color: white;
+            margin-bottom: 15px;
+            text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
+        }
+
+        #victory-screen p {
+            font-size: 20px;
+            color: white;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .cta-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn-cta {
+            font-family: 'Fredoka', sans-serif;
+            background: white;
+            color: var(--qshow-purple);
+            border: none;
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2), 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2), 0 12px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-cta:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2), 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #mobile-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            gap: 15px;
+            z-index: 50;
+        }
+
+        #mobile-controls.show {
+            display: flex;
+        }
+
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(123, 44, 191, 0.9);
+            border: 4px solid white;
+            border-radius: 50%;
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(90, 24, 154, 0.8), 0 10px 25px rgba(0, 0, 0, 0.4);
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(90, 24, 154, 0.8), 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            #start-screen h1 { font-size: 36px; }
+            #start-screen p { font-size: 18px; }
+            .btn { padding: 15px 30px; font-size: 18px; }
+            .hud-item { padding: 10px 18px; font-size: 16px; }
+            #game-over-screen h2,
+            #victory-screen h2 { font-size: 40px; }
+        }
+
+        @media (max-width: 480px) {
+            #start-screen { padding: 35px 40px; }
+            #start-screen h1 { font-size: 28px; }
+            #start-screen p { font-size: 16px; }
+            .hud-item { padding: 8px 15px; font-size: 14px; }
+            .control-btn { width: 60px; height: 60px; font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+
+        <button id="sound-toggle" onclick="toggleSound()">🔊</button>
+
+        <div id="hud">
+            <div class="hud-item">
+                <span class="hud-emoji">⭐</span>
+                <span id="score-display">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-emoji">🎬</span>
+                <span id="phase-display">Fase 1</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-emoji">❤️</span>
+                <span id="lives-display">3</span>
+            </div>
+        </div>
+
+        <div id="start-screen">
+            <h1>🎤 SHOWDO ADVENTURE 🎤</h1>
+            <p>O Show não pode parar!</p>
+            <p style="font-size: 18px; margin-bottom: 25px;">Ajude o Showdo a chegar ao palco a tempo!</p>
+            <button class="btn" onclick="startGame()">▶️ JOGAR AGORA</button>
+            <div style="margin-top: 20px; font-size: 16px; color: rgba(255,255,255,0.9);">
+                <p><strong>Como jogar:</strong></p>
+                <p>🎮 Desktop: Setas ⬅️➡️⬆️ ou WASD + Espaço</p>
+                <p>📱 Mobile: Toque nos botões na tela</p>
+            </div>
+        </div>
+
+        <div id="game-over-screen">
+            <h2>😢 GAME OVER</h2>
+            <div id="final-score">Pontuação: 0</div>
+            <p>O show foi adiado... Tente novamente!</p>
+            <button class="btn" onclick="restartGame()">🔄 JOGAR DE NOVO</button>
+            <button class="btn-secondary" onclick="backToMenu()">🏠 MENU INICIAL</button>
+        </div>
+
+        <div id="victory-screen">
+            <h2>🎉 SHOW GARANTIDO! 🎉</h2>
+            <p>Showdo chegou a tempo ao palco!</p>
+            <div id="victory-score" style="font-size: 28px; color: white; margin: 20px 0; font-weight: 700;">Pontuação: 0</div>
+            <p style="font-size: 22px; font-weight: 700; margin-top: 20px;">Conheça os serviços da Q'SHOW!</p>
+            <div class="cta-buttons">
+                <a href="https://qshow.com.br/servicos" class="btn-cta" target="_blank">🎬 Conheça nossos serviços</a>
+                <a href="https://qshow.com.br/orcamento" class="btn-cta" target="_blank">💰 Solicite um orçamento</a>
+                <a href="https://qshow.com.br/portfolio" class="btn-cta" target="_blank">🌟 Veja nosso portfólio</a>
+            </div>
+            <button class="btn" style="margin-top: 25px;" onclick="restartGame()">🔄 JOGAR NOVAMENTE</button>
+        </div>
+
+        <div id="mobile-controls">
+            <button class="control-btn" ontouchstart="mobileLeft()" ontouchend="mobileLeftEnd()">⬅️</button>
+            <button class="control-btn" ontouchstart="mobileJump()" ontouchend="mobileJumpEnd()">⬆️</button>
+            <button class="control-btn" ontouchstart="mobileRight()" ontouchend="mobileRightEnd()">➡️</button>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // SISTEMA DE ÁUDIO
+        // ========================================
+        
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let soundEnabled = true;
+        let backgroundMusic = null;
+        let musicGainNode = null;
+
+        // Criar música de fundo (gerada proceduralmente)
+        function createBackgroundMusic() {
+            if (!soundEnabled) return;
+            
+            musicGainNode = audioCtx.createGain();
+            musicGainNode.gain.value = 0.15; // Volume da música
+            musicGainNode.connect(audioCtx.destination);
+
+            // Melodia animada e divertida
+            const notes = [
+                { freq: 523.25, time: 0.0 },   // C5
+                { freq: 587.33, time: 0.3 },   // D5
+                { freq: 659.25, time: 0.6 },   // E5
+                { freq: 783.99, time: 0.9 },   // G5
+                { freq: 659.25, time: 1.2 },   // E5
+                { freq: 587.33, time: 1.5 },   // D5
+                { freq: 523.25, time: 1.8 },   // C5
+                { freq: 587.33, time: 2.1 },   // D5
+            ];
+
+            function playMusicLoop() {
+                if (!soundEnabled || !gameState.isRunning) return;
+
+                notes.forEach(note => {
+                    const osc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.value = note.freq;
+                    
+                    noteGain.gain.setValueAtTime(0, audioCtx.currentTime + note.time);
+                    noteGain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + note.time + 0.05);
+                    noteGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + note.time + 0.25);
+                    
+                    osc.connect(noteGain);
+                    noteGain.connect(musicGainNode);
+                    
+                    osc.start(audioCtx.currentTime + note.time);
+                    osc.stop(audioCtx.currentTime + note.time + 0.3);
+                });
+
+                setTimeout(playMusicLoop, 2400);
+            }
+
+            playMusicLoop();
+        }
+
+        // Efeitos sonoros
+        function playSound(type) {
+            if (!soundEnabled) return;
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            switch(type) {
+                case 'jump':
+                    osc.frequency.value = 440;
+                    osc.type = 'sine';
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.1);
+                    break;
+
+                case 'collect':
+                    osc.frequency.value = 880;
+                    osc.type = 'sine';
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start(audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(1320, audioCtx.currentTime + 0.15);
+                    osc.stop(audioCtx.currentTime + 0.15);
+                    break;
+
+                case 'hit':
+                    osc.frequency.value = 100;
+                    osc.type = 'sawtooth';
+                    gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.2);
+                    break;
+
+                case 'victory':
+                    // Fanfarra de vitória
+                    [523, 659, 784, 1047].forEach((freq, i) => {
+                        const noteOsc = audioCtx.createOscillator();
+                        const noteGain = audioCtx.createGain();
+                        noteOsc.connect(noteGain);
+                        noteGain.connect(audioCtx.destination);
+                        noteOsc.frequency.value = freq;
+                        noteOsc.type = 'sine';
+                        noteGain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.15);
+                        noteGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.15 + 0.3);
+                        noteOsc.start(audioCtx.currentTime + i * 0.15);
+                        noteOsc.stop(audioCtx.currentTime + i * 0.15 + 0.3);
+                    });
+                    return; // Não usar o oscilador padrão
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+            if (!soundEnabled && musicGainNode) {
+                musicGainNode.gain.value = 0;
+            } else if (musicGainNode) {
+                musicGainNode.gain.value = 0.15;
+            }
+        }
+
+        // ========================================
+        // CONFIGURAÇÃO DO JOGO
+        // ========================================
+        
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        let gameState = {
+            isRunning: false,
+            score: 0,
+            lives: 3,
+            gameSpeed: 2.5,  // Velocidade INICIAL bem suave
+            frame: 0,
+            level: 1
+        };
+
+        // Sistema de fases com velocidade progressiva
+        const phases = [
+            { phase: 1, minScore: 0,   speed: 2.5, spawnRate: 0.008, label: '🎬 Fase 1 — Aquecendo!'     },
+            { phase: 2, minScore: 50,  speed: 3.5, spawnRate: 0.010, label: '🎵 Fase 2 — Vai começar!'   },
+            { phase: 3, minScore: 120, speed: 4.5, spawnRate: 0.012, label: '🎤 Fase 3 — Pegando ritmo!' },
+            { phase: 4, minScore: 200, speed: 5.5, spawnRate: 0.014, label: '⭐ Fase 4 — Acelerando!'    },
+            { phase: 5, minScore: 300, speed: 6.5, spawnRate: 0.016, label: '🔥 Fase 5 — Show total!'    },
+            { phase: 6, minScore: 420, speed: 7.5, spawnRate: 0.018, label: '💥 Fase 6 — Nível Expert!'  },
+            { phase: 7, minScore: 560, speed: 9.0, spawnRate: 0.020, label: '🏆 Fase FINAL — Mestre!'    },
+        ];
+
+        let currentPhase = phases[0];
+        let phaseMessageTimer = 0;
+        let phaseMessageText = '';
+
+        function updatePhase() {
+            // Encontra a fase correspondente à pontuação atual
+            let newPhase = phases[0];
+            for (let i = phases.length - 1; i >= 0; i--) {
+                if (gameState.score >= phases[i].minScore) {
+                    newPhase = phases[i];
+                    break;
+                }
+            }
+
+            // Mudou de fase?
+            if (newPhase.phase !== currentPhase.phase) {
+                currentPhase = newPhase;
+                gameState.gameSpeed = currentPhase.speed;
+                gameState.level = currentPhase.phase;
+                phaseMessageText = currentPhase.label;
+                phaseMessageTimer = 180; // Exibe por 3 segundos (60fps × 3)
+                playSound('collect'); // Som de subida de fase
+            }
+        }
+
+        function drawPhaseMessage() {
+            if (phaseMessageTimer <= 0) return;
+            phaseMessageTimer--;
+
+            const alpha = phaseMessageTimer > 120
+                ? 1
+                : phaseMessageTimer / 120; // Fade out suave
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            // Fundo do banner
+            const bannerW = 420;
+            const bannerH = 60;
+            const bannerX = (canvas.width - bannerW) / 2;
+            const bannerY = 90;
+
+            ctx.fillStyle = '#5A189A';
+            ctx.beginPath();
+            ctx.roundRect(bannerX, bannerY, bannerW, bannerH, [15]);
+            ctx.fill();
+
+            ctx.strokeStyle = '#7FFF00';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(bannerX, bannerY, bannerW, bannerH, [15]);
+            ctx.stroke();
+
+            // Texto da fase
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 26px Fredoka';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(phaseMessageText, canvas.width / 2, bannerY + bannerH / 2);
+
+            ctx.restore();
+        }
+
+        // Showdo com movimento completo
+        const showdo = {
+            x: 150,
+            y: 0,
+            width: 70,
+            height: 90,
+            velocityY: 0,
+            velocityX: 0,
+            gravity: 0.8,
+            jumpPower: -16,
+            moveSpeed: 6,
+            maxSpeed: 8,
+            friction: 0.85,
+            isJumping: false,
+            facingRight: true,
+            animFrame: 0,
+            color: '#7FFF00' // Verde chartreuse SUPER VIBRANTE
+        };
+
+        let obstacles = [];
+        let collectibles = [];
+        let clouds = [];
+        let particles = [];
+
+        const collectibleTypes = [
+            { emoji: '🎵', points: 10, name: 'nota' },
+            { emoji: '⭐', points: 20, name: 'estrela' },
+            { emoji: '🎤', points: 30, name: 'microfone' }
+        ];
+
+        const obstacleTypes = [
+            { emoji: '🔌', width: 40, height: 60, name: 'cabo', onGround: true },
+            { emoji: '📦', width: 55, height: 55, name: 'caixa', onGround: true },
+            { emoji: '⏰', width: 50, height: 50, name: 'relogio', onGround: true },
+            { emoji: '📻', width: 55, height: 45, name: 'radio', onGround: true },
+            { emoji: '🎸', width: 45, height: 65, name: 'guitarra', onGround: true },
+            { emoji: '🎹', width: 60, height: 40, name: 'teclado', onGround: true },
+            { emoji: '🔊', width: 50, height: 50, name: 'caixa-som', onGround: true },
+            { emoji: '🎧', width: 45, height: 45, name: 'fone', onGround: true }
+        ];
+
+        // ========================================
+        // ESTRELAS NO FUNDO
+        // ========================================
+        
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        createStars();
+
+        // ========================================
+        // CONTROLES COM MOVIMENTO LIVRE
+        // ========================================
+        
+        const keys = {};
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            
+            if (gameState.isRunning) {
+                if ((e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW') && !showdo.isJumping) {
+                    jump();
+                }
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        // Controles mobile
+        let mobileControls = {
+            left: false,
+            right: false,
+            jump: false
+        };
+
+        function mobileLeft() {
+            mobileControls.left = true;
+        }
+
+        function mobileLeftEnd() {
+            mobileControls.left = false;
+        }
+
+        function mobileRight() {
+            mobileControls.right = true;
+        }
+
+        function mobileRightEnd() {
+            mobileControls.right = false;
+        }
+
+        function mobileJump() {
+            if (gameState.isRunning && !showdo.isJumping) {
+                jump();
+            }
+        }
+
+        function mobileJumpEnd() {}
+
+        function isMobile() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        }
+
+        // ========================================
+        // MOVIMENTO DO PERSONAGEM
+        // ========================================
+        
+        function jump() {
+            if (!showdo.isJumping) {
+                showdo.velocityY = showdo.jumpPower;
+                showdo.isJumping = true;
+                playSound('jump');
+            }
+        }
+
+        function updateShowdoMovement() {
+            // Movimento horizontal (desktop)
+            if (keys['ArrowLeft'] || keys['KeyA']) {
+                showdo.velocityX -= showdo.moveSpeed * 0.2;
+                showdo.facingRight = false;
+            }
+            if (keys['ArrowRight'] || keys['KeyD']) {
+                showdo.velocityX += showdo.moveSpeed * 0.2;
+                showdo.facingRight = true;
+            }
+
+            // Movimento horizontal (mobile)
+            if (mobileControls.left) {
+                showdo.velocityX -= showdo.moveSpeed * 0.2;
+                showdo.facingRight = false;
+            }
+            if (mobileControls.right) {
+                showdo.velocityX += showdo.moveSpeed * 0.2;
+                showdo.facingRight = true;
+            }
+
+            // Limitar velocidade máxima
+            showdo.velocityX = Math.max(-showdo.maxSpeed, Math.min(showdo.maxSpeed, showdo.velocityX));
+
+            // Aplicar fricção
+            showdo.velocityX *= showdo.friction;
+
+            // Atualizar posição X
+            showdo.x += showdo.velocityX;
+
+            // Limites da tela (horizontal)
+            if (showdo.x < 50) showdo.x = 50;
+            if (showdo.x > canvas.width - showdo.width - 50) showdo.x = canvas.width - showdo.width - 50;
+
+            // Gravidade e movimento vertical
+            const groundY = canvas.height - 120 - showdo.height; // MESMA LINHA DOS OBSTÁCULOS!
+            showdo.velocityY += showdo.gravity;
+            showdo.y += showdo.velocityY;
+
+            if (showdo.y >= groundY) {
+                showdo.y = groundY; // POSIÇÃO NO CHÃO = MESMA DOS OBSTÁCULOS
+                showdo.velocityY = 0;
+                showdo.isJumping = false;
+            }
+
+            // Animação
+            showdo.animFrame += 0.15;
+        }
+
+        // ========================================
+        // DESENHAR SHOWDO (FIEL À IMAGEM)
+        // ========================================
+        
+        function drawShowdo() {
+            const groundY = canvas.height - 120 - showdo.height; // MESMA linha dos obstáculos
+            ctx.save();
+            
+            // Espelhar se estiver virado para esquerda
+            if (!showdo.facingRight) {
+                ctx.translate(showdo.x + showdo.width/2, 0);
+                ctx.scale(-1, 1);
+                ctx.translate(-(showdo.x + showdo.width/2), 0);
+            }
+
+            // Sombra NO CHÃO (não embaixo do personagem)
+            const realGroundY = canvas.height - 120;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + showdo.width/2, realGroundY + 5, showdo.width/2.5, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const bobbing = Math.sin(showdo.animFrame) * 2;
+
+            // Pernas (roxas VIBRANTES)
+            ctx.fillStyle = '#8B00FF';
+            // Perna esquerda
+            ctx.fillRect(showdo.x + 15, showdo.y + 65, 18, 25);
+            // Perna direita
+            ctx.fillRect(showdo.x + 37, showdo.y + 65, 18, 25);
+
+            // Sapatos (roxo ESCURO vibrante)
+            ctx.fillStyle = '#4B0082'; // Índigo forte
+            ctx.beginPath();
+            ctx.roundRect(showdo.x + 13, showdo.y + 85, 20, 10, [0, 0, 5, 5]);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.roundRect(showdo.x + 37, showdo.y + 85, 20, 10, [0, 0, 5, 5]);
+            ctx.fill();
+
+            // Corpo (camiseta roxa VIBRANTE)
+            ctx.fillStyle = '#8B00FF'; // Roxo elétrico vibrante
+            ctx.beginPath();
+            ctx.roundRect(showdo.x + 10, showdo.y + 38, 50, 32, [5]);
+            ctx.fill();
+
+            // Braços (verdes)
+            // Braço esquerdo
+            ctx.fillStyle = showdo.color;
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 8, showdo.y + 50 + bobbing, 10, 15, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Mão esquerda (mais arredondada)
+            ctx.beginPath();
+            ctx.arc(showdo.x + 3, showdo.y + 62 + bobbing, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Braço direito (segurando microfone)
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 62, showdo.y + 50 - bobbing, 10, 15, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mão direita
+            ctx.beginPath();
+            ctx.arc(showdo.x + 67, showdo.y + 62 - bobbing, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Microfone
+            ctx.fillStyle = '#2d2d2d';
+            ctx.beginPath();
+            ctx.arc(showdo.x + 70, showdo.y + 58 - bobbing, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(showdo.x + 68, showdo.y + 62 - bobbing, 3, 12);
+
+            // Texto SHOWDO na camiseta (verde NEON)
+            ctx.fillStyle = '#00FF00'; // Verde neon vibrante
+            ctx.font = 'bold 11px Fredoka';
+            ctx.textAlign = 'center';
+            ctx.fillText('SHOWDO', showdo.x + 35, showdo.y + 57);
+
+            // Cabeça (grande e redonda - verde)
+            ctx.fillStyle = showdo.color;
+            ctx.beginPath();
+            ctx.arc(showdo.x + 35, showdo.y + 20, 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Topete (detalhe característico)
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 35, showdo.y + 2, 12, 15, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Orelhas arredondadas
+            // Orelha esquerda
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 8, showdo.y + 22, 8, 12, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            // Orelha direita
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 62, showdo.y + 22, 8, 12, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sobrancelhas (verdes escuras)
+            ctx.strokeStyle = '#5AA942';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            // Sobrancelha esquerda
+            ctx.beginPath();
+            ctx.arc(showdo.x + 25, showdo.y + 12, 6, 0.8, 2.3);
+            ctx.stroke();
+            // Sobrancelha direita
+            ctx.beginPath();
+            ctx.arc(showdo.x + 45, showdo.y + 12, 6, 0.8, 2.3);
+            ctx.stroke();
+
+            // Olhos grandes e expressivos
+            // Olho esquerdo - branco
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 26, showdo.y + 20, 9, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Olho direito - branco
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 44, showdo.y + 20, 9, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Íris verde escura
+            ctx.fillStyle = '#2d5016';
+            // Esquerda
+            ctx.beginPath();
+            ctx.arc(showdo.x + 26, showdo.y + 21, 6, 0, Math.PI * 2);
+            ctx.fill();
+            // Direita
+            ctx.beginPath();
+            ctx.arc(showdo.x + 44, showdo.y + 21, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Brilho nos olhos
+            ctx.fillStyle = 'white';
+            // Esquerda
+            ctx.beginPath();
+            ctx.arc(showdo.x + 24, showdo.y + 19, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(showdo.x + 28, showdo.y + 23, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+            // Direita
+            ctx.beginPath();
+            ctx.arc(showdo.x + 42, showdo.y + 19, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(showdo.x + 46, showdo.y + 23, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nariz redondo
+            ctx.fillStyle = '#6BB847';
+            ctx.beginPath();
+            ctx.arc(showdo.x + 35, showdo.y + 28, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sorriso largo característico
+            ctx.strokeStyle = '#2d5016';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(showdo.x + 35, showdo.y + 32, 12, 0.3, Math.PI - 0.3);
+            ctx.stroke();
+
+            // Boca aberta (interior)
+            ctx.fillStyle = '#1a3009';
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 35, showdo.y + 36, 8, 5, 0, 0, Math.PI);
+            ctx.fill();
+
+            // Língua
+            ctx.fillStyle = '#FF6B8A';
+            ctx.beginPath();
+            ctx.ellipse(showdo.x + 35, showdo.y + 38, 4, 3, 0, 0, Math.PI);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // ========================================
+        // OBSTÁCULOS, COLECIONÁVEIS, NUVENS
+        // ========================================
+        
+        function spawnObstacle() {
+            if (Math.random() < currentPhase.spawnRate) {
+                const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+                
+                // SEMPRE spawna na mesma altura do Showdo (na linha dele!)
+                const obstacleY = canvas.height - 120 - type.height;
+                
+                // Determinar de qual lado spawnar baseado na direção
+                let spawnX;
+                
+                if (showdo.facingRight || showdo.velocityX > 0) {
+                    // Indo DIREITA - obstáculo vem da DIREITA direto na linha
+                    spawnX = canvas.width + 50;
+                } else if (showdo.velocityX < 0) {
+                    // Indo ESQUERDA - obstáculo vem da ESQUERDA direto na linha
+                    spawnX = -type.width - 50;
+                } else {
+                    // Parado - vem da direita
+                    spawnX = canvas.width + 50;
+                }
+                
+                obstacles.push({
+                    x: spawnX,
+                    y: obstacleY,
+                    width: type.width,
+                    height: type.height,
+                    emoji: type.emoji,
+                    speed: gameState.gameSpeed * (spawnX < 0 ? 1 : -1), // Direção correta
+                    onGround: type.onGround
+                });
+            }
+        }
+
+        function updateObstacles() {
+            obstacles = obstacles.filter(obs => {
+                obs.x += obs.speed; // Move o obstáculo
+                
+                // Remove se saiu da tela
+                if (obs.speed < 0) {
+                    return obs.x + obs.width > -100; // Indo para esquerda
+                } else {
+                    return obs.x < canvas.width + 100; // Indo para direita
+                }
+            });
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(obs => {
+                const groundY = canvas.height - 120;
+                
+                // Sombra ESCURA e FORTE no chão
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                ctx.beginPath();
+                ctx.ellipse(obs.x + obs.width/2, groundY + 5, obs.width/2.5, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // FUNDO COLORIDO SÓLIDO atrás do emoji para DESTAQUE
+                ctx.fillStyle = '#FF3366'; // Rosa vibrante
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width/2, obs.y + obs.height/2, obs.height/2 + 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // BORDA BRANCA GROSSA para contraste
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(obs.x + obs.width/2, obs.y + obs.height/2, obs.height/2 + 5, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                // Emoji GRANDE e VISÍVEL
+                ctx.font = `bold ${obs.height}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                // Sombra PRETA FORTE no emoji
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetX = 4;
+                ctx.shadowOffsetY = 4;
+                
+                ctx.fillText(obs.emoji, obs.x + obs.width/2, obs.y + obs.height/2);
+                
+                // Limpar shadow
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 0;
+            });
+        }
+
+        function spawnCollectible() {
+            if (Math.random() < 0.006) {
+                const type = collectibleTypes[Math.floor(Math.random() * collectibleTypes.length)];
+                const yPosition = canvas.height - 120 - 80 - Math.random() * 180;
+                
+                // Spawna sempre da direita (mais simples e funcional)
+                collectibles.push({
+                    x: canvas.width + 50,
+                    y: yPosition,
+                    width: 40,
+                    height: 40,
+                    emoji: type.emoji,
+                    points: type.points,
+                    speed: gameState.gameSpeed,
+                    collected: false
+                });
+            }
+        }
+
+        function updateCollectibles() {
+            collectibles = collectibles.filter(col => {
+                if (!col.collected) {
+                    col.x -= col.speed;
+                }
+                return col.x + col.width > -100 && !col.collected;
+            });
+        }
+
+        function drawCollectibles() {
+            collectibles.forEach(col => {
+                if (!col.collected) {
+                    const pulse = Math.sin(gameState.frame * 0.1) * 8; // Pulso MAIOR
+                    const size = 45 + pulse;
+                    
+                    // FUNDO AMARELO BRILHANTE atrás
+                    ctx.fillStyle = '#FFD700'; // Dourado vibrante
+                    ctx.beginPath();
+                    ctx.arc(col.x + col.width/2, col.y + col.height/2, size/2 + 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // BORDA LARANJA FORTE
+                    ctx.strokeStyle = '#FF8C00';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(col.x + col.width/2, col.y + col.height/2, size/2 + 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                    
+                    // Emoji GRANDE
+                    ctx.font = `bold ${size}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    // Sombra FORTE
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowOffsetX = 3;
+                    ctx.shadowOffsetY = 3;
+                    
+                    ctx.fillText(col.emoji, col.x + col.width/2, col.y + col.height/2);
+                    
+                    // Limpar shadow
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowBlur = 0;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 0;
+                }
+            });
+        }
+
+        function spawnCloud() {
+            if (Math.random() < 0.005) {
+                clouds.push({
+                    x: canvas.width,
+                    y: Math.random() * (canvas.height - 300),
+                    width: 80 + Math.random() * 60,
+                    speed: 1 + Math.random() * 2
+                });
+            }
+        }
+
+        function updateClouds() {
+            clouds = clouds.filter(cloud => {
+                cloud.x -= cloud.speed;
+                return cloud.x + cloud.width > 0;
+            });
+        }
+
+        function drawClouds() {
+            clouds.forEach(cloud => {
+                // Branco SÓLIDO (não transparente!)
+                ctx.fillStyle = '#FFFFFF';
+                
+                // Contorno cinza para destaque
+                ctx.strokeStyle = '#CCCCCC';
+                ctx.lineWidth = 2;
+                
+                // Desenhar nuvem
+                ctx.beginPath();
+                ctx.arc(cloud.x + cloud.width * 0.25, cloud.y, 20, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.width * 0.5, cloud.y - 10, 25, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.width * 0.75, cloud.y, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+        }
+
+        // ========================================
+        // PARTÍCULAS
+        // ========================================
+        
+        function createParticle(x, y, emoji) {
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    emoji: emoji,
+                    life: 30,
+                    maxLife: 30
+                });
+            }
+        }
+
+        function updateParticles() {
+            particles = particles.filter(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.3;
+                p.life--;
+                return p.life > 0;
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.globalAlpha = p.life / p.maxLife;
+                ctx.font = '20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.emoji, p.x, p.y);
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        // ========================================
+        // COLISÕES
+        // ========================================
+        
+        function checkCollisions() {
+            obstacles.forEach(obs => {
+                // Colisão PRECISA - ambos estão na MESMA LINHA no chão
+                const horizontalCollision = showdo.x + 15 < obs.x + obs.width - 15 &&
+                                           showdo.x + showdo.width - 15 > obs.x + 15;
+                
+                // Colisão vertical - verifica se Showdo está no chão (mesma altura do obstáculo)
+                const showdoOnGround = showdo.y >= canvas.height - 120 - showdo.height - 5;
+                const verticalCollision = showdo.y + showdo.height - 10 > obs.y + 10;
+                
+                // SE está no chão E há colisão horizontal = BATEU!
+                if (horizontalCollision && showdoOnGround && verticalCollision) {
+                    hitObstacle();
+                    obstacles.splice(obstacles.indexOf(obs), 1);
+                }
+            });
+
+            collectibles.forEach(col => {
+                if (!col.collected &&
+                    showdo.x < col.x + col.width &&
+                    showdo.x + showdo.width > col.x &&
+                    showdo.y < col.y + col.height &&
+                    showdo.y + showdo.height > col.y) {
+                    collectItem(col);
+                }
+            });
+        }
+
+        function hitObstacle() {
+            gameState.lives--;
+            updateLivesDisplay();
+            playSound('hit');
+            createParticle(showdo.x + showdo.width/2, showdo.y + showdo.height/2, '💥');
+            
+            if (gameState.lives <= 0) {
+                gameOver();
+            }
+        }
+
+        function collectItem(item) {
+            item.collected = true;
+            gameState.score += item.points;
+            updateScoreDisplay();
+            playSound('collect');
+            createParticle(item.x + item.width/2, item.y + item.height/2, '✨');
+        }
+
+        // ========================================
+        // CENÁRIO
+        // ========================================
+        
+        function drawGround() {
+            const groundY = canvas.height - 120;
+            
+            // Grama VERDE VIBRANTE - LISA (sem pontilhados)
+            ctx.fillStyle = '#32CD32'; // Verde limão vibrante
+            ctx.fillRect(0, groundY, canvas.width, 25);
+            
+            // Terra MARROM FORTE - LISA (sem pontilhados)
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, groundY + 25, canvas.width, 95);
+        }
+
+        function drawBackground() {
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0080FF');    // Azul VIBRANTE
+            gradient.addColorStop(0.5, '#00BFFF');  // Azul céu FORTE
+            gradient.addColorStop(1, '#87CEEB');    // Azul claro VIVO
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // ========================================
+        // HUD
+        // ========================================
+        
+        function updateScoreDisplay() {
+            document.getElementById('score-display').textContent = gameState.score;
+            document.getElementById('phase-display').textContent = `Fase ${currentPhase.phase}`;
+        }
+
+        function updateLivesDisplay() {
+            document.getElementById('lives-display').textContent = gameState.lives;
+        }
+
+        // ========================================
+        // GAME LOOP
+        // ========================================
+        
+        function gameLoop() {
+            if (!gameState.isRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawBackground();
+            drawClouds();
+            drawGround();
+            drawObstacles();
+            drawCollectibles();
+            drawShowdo();
+            drawParticles();
+
+            updateShowdoMovement();
+            updateObstacles();
+            updateCollectibles();
+            updateClouds();
+            updateParticles();
+            updatePhase(); // Atualiza fase e velocidade
+            spawnObstacle();
+            spawnCollectible();
+            spawnCloud();
+            checkCollisions();
+            drawPhaseMessage(); // Exibe banner de nova fase
+
+            if (gameState.score >= 700) {
+                victory();
+                return;
+            }
+
+            gameState.frame++;
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ========================================
+        // CONTROLE DE TELAS
+        // ========================================
+        
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').classList.remove('show');
+            document.getElementById('victory-screen').classList.remove('show');
+            
+            if (isMobile()) {
+                document.getElementById('mobile-controls').classList.add('show');
+            }
+
+            gameState = {
+                isRunning: true,
+                score: 0,
+                lives: 3,
+                gameSpeed: 2.5,
+                frame: 0,
+                level: 1
+            };
+
+            // Resetar fase para o início
+            currentPhase = phases[0];
+            phaseMessageTimer = 0;
+
+            showdo.x = 150;
+            showdo.y = canvas.height - 120 - showdo.height; // POSIÇÃO NO CHÃO = MESMA DOS OBSTÁCULOS
+            showdo.velocityY = 0;
+            showdo.velocityX = 0;
+            showdo.isJumping = false;
+            showdo.facingRight = true;
+
+            obstacles = [];
+            collectibles = [];
+            clouds = [];
+            particles = [];
+
+            updateScoreDisplay();
+            updateLivesDisplay();
+
+            createBackgroundMusic();
+            gameLoop();
+        }
+
+        function gameOver() {
+            gameState.isRunning = false;
+            document.getElementById('final-score').textContent = `Pontuação: ${gameState.score}`;
+            document.getElementById('game-over-screen').classList.add('show');
+            document.getElementById('mobile-controls').classList.remove('show');
+            playSound('hit');
+        }
+
+        function victory() {
+            gameState.isRunning = false;
+            document.getElementById('victory-score').textContent = `Pontuação: ${gameState.score}`;
+            document.getElementById('victory-screen').classList.add('show');
+            document.getElementById('mobile-controls').classList.remove('show');
+            playSound('victory');
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function backToMenu() {
+            document.getElementById('start-screen').style.display = 'block';
+            document.getElementById('game-over-screen').classList.remove('show');
+            document.getElementById('victory-screen').classList.remove('show');
+            document.getElementById('mobile-controls').classList.remove('show');
+        }
+
+        // ========================================
+        // INICIALIZAÇÃO
+        // ========================================
+        
+        function drawInitialScreen() {
+            drawBackground();
+            drawClouds();
+            drawGround();
+            showdo.x = 150;
+            showdo.y = canvas.height - 120 - showdo.height; // MESMA linha dos obstáculos
+            drawShowdo();
+        }
+
+        drawInitialScreen();
+        spawnCloud();
+        spawnCloud();
+        spawnCloud();
+
+        setInterval(() => {
+            if (!gameState.isRunning) {
+                drawInitialScreen();
+            }
+        }, 50);
+
+        console.log('🎮 Showdo Adventure V2 carregado!');
+        console.log('🎵 Música e efeitos sonoros incluídos!');
+        console.log('🕹️ Controle total de movimento ativado!');
+        console.log('🎯 Objetivo: 500 pontos!');
+    </script>
+</body>
+</html>
